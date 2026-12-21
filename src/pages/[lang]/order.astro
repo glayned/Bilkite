@@ -12,7 +12,7 @@ const map = Object.fromEntries(products.map((p) => [p.slug, { t: p.data.title, p
 const entry = await one('pages', lang, 'porachka');
 const i = entry.body.search(/^### /m);
 const terms = i < 0 ? entry.body : entry.body.slice(0, i);
-const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.copied, subjectOrder: o.subjectOrder, subjectAsk: o.subjectAsk, total: o.total,
+const strings = { qty: o.qty, remove: o.remove, required: o.required, orderRequired: o.orderRequired, copied: o.copied, subjectOrder: o.subjectOrder, subjectAsk: o.subjectAsk, total: o.total,
   labels: { product: o.product, name: o.name, phone: o.phone, email: o.email, address: o.address, message: o.message } };
 ---
 <Base lang={lang} title={o.title} description={o.lead} path="/order/" fallback={!entry.translated} ask={false}>
@@ -36,7 +36,7 @@ const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.
         <div class="field"><label for="f-phone">{o.phone} *</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required /></div>
       </div>
       <div class="field"><label for="f-email">{o.email}</label><input id="f-email" name="email" type="email" autocomplete="email" /></div>
-      <div class="field" data-only="order"><label for="f-address">{o.address}</label><input id="f-address" name="address" autocomplete="street-address" /></div>
+      <div class="field" data-only="order"><label for="f-address">{o.address} *</label><input id="f-address" name="address" autocomplete="street-address" required /></div>
       <div class="field"><label for="f-message">{o.message}</label><textarea id="f-message" name="message" placeholder={o.messageHint}></textarea></div>
       <div class="form-actions">
         <button class="btn" type="submit">{o.send}</button>
@@ -79,6 +79,7 @@ const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.
       const tot = document.getElementById('total'); tot.hidden = !(list.length && priced); tot.textContent = strings.total + ': ' + fmt(sum);
       document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mode === mode));
       document.querySelectorAll('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== mode; });
+      form.address.required = mode === 'order';
     }
     function text() {
       const f = form, lines = [];
@@ -88,7 +89,12 @@ const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.
       for (const k of ['name', 'phone', 'email', 'address', 'message']) { if (k === 'address' && mode !== 'order') continue; const v = f[k].value.trim(); if (v) lines.push(`${strings.labels[k]}: ${v}`); }
       return lines.join('\n');
     }
-    const valid = () => { const ok = form.name.value.trim() && form.phone.value.trim(); status.textContent = ok ? '' : strings.required; return ok; };
+    const valid = () => {
+      const order = mode === 'order';
+      const ok = form.name.value.trim() && form.phone.value.trim() && (!order || form.address.value.trim());
+      status.textContent = ok ? '' : order ? strings.orderRequired : strings.required;
+      return ok;
+    };
     document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; paint(); }));
     document.addEventListener('list:change', paint);
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!valid()) return;

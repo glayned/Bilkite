@@ -31,6 +31,16 @@ for (const [kind, route] of Object.entries(routes)) {
   }
 }
 
+for (const lang of ['bg', 'ru', 'en']) {
+  if (!exists(`/${lang}/order`)) continue;
+  const html = fs.readFileSync(`dist/${lang}/order/index.html`, 'utf8');
+  const label = html.match(/<label for="f-address">([^<]+)<\/label>/)?.[1];
+  if (!label?.endsWith(' *') || (lang === 'bg' && label !== 'Адрес за доставка *') ||
+      !/<input id="f-address"[^>]*\srequired(?=[\s>])/.test(html)) {
+    problems.push(`${lang} order page must mark the delivery address as required`);
+  }
+}
+
 if (exists('/bg/catalog')) {
   const html = fs.readFileSync('dist/bg/catalog/index.html', 'utf8');
   const [, script] = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
