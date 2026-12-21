@@ -398,15 +398,6 @@
  },
  {
   "old": [
-   "/index/za_sportuvashhi/0-11"
-  ],
-  "new": "/info/za-sportuvashti/",
-  "type": "pages",
-  "title": "За спортуващи",
-  "chars": 4818
- },
- {
-  "old": [
    "/index/novaja_stranica/0-110"
   ],
   "new": "/product/novaja-stranica/",
@@ -966,30 +957,12 @@
  },
  {
   "old": [
-   "/index/0-54"
-  ],
-  "new": "/info/za-distributori/",
-  "type": "pages",
-  "title": "За дистрибутори",
-  "chars": 2021
- },
- {
-  "old": [
    "/index/czjan_tan/0-55"
   ],
   "new": "/product/czjan-tan/",
   "type": "products",
   "title": "Цзян тан",
   "chars": 156
- },
- {
-  "old": [
-   "/index/tan_nqo_bin/0-56"
-  ],
-  "new": "/product/tan-nqo-bin/",
-  "type": "products",
-  "title": "Тан Няо Бин",
-  "chars": 1467
  },
  {
   "old": [
@@ -1294,15 +1267,6 @@
   "type": "pages",
   "title": "Програма за отделителна система",
   "chars": 381
- },
- {
-  "old": [
-   "/index/0-94"
-  ],
-  "new": "/product/purpurna-jashma/",
-  "type": "products",
-  "title": "Пурпурна яшма",
-  "chars": 1505
  },
  {
   "old": [
