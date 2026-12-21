@@ -2,6 +2,7 @@
 // and every Bulgarian source file must be reachable in all three languages.
 import fs from 'node:fs';
 import path from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const redirects = JSON.parse(fs.readFileSync('src/data/legacy-redirects.json', 'utf8'));
 const exists = (p) => fs.existsSync(path.join('dist', p, 'index.html'));
@@ -27,6 +28,30 @@ for (const [kind, route] of Object.entries(routes)) {
       const p = kind === 'pages' && slug in own ? `/${lang}/${own[slug]}` : `/${lang}/${route}/${slug}`;
       if (!exists(p)) problems.push(`${kind}/${slug} has no page at ${p}`);
     }
+  }
+}
+
+if (exists('/bg/catalog')) {
+  const html = fs.readFileSync('dist/bg/catalog/index.html', 'utf8');
+  const [, script] = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
+    .find(([, body]) => body.includes('window.bilkiteList =')) ?? [];
+  const file = fs.readdirSync('src/content/products/bg').find((f) => f.endsWith('.md'));
+  const valid = JSON.stringify([{ slug: file.slice(0, -3), qty: 2 }]);
+  let saved = JSON.stringify([...JSON.parse(valid), { slug: '__removed-product__', qty: 1 }]);
+  const count = {};
+  const element = { addEventListener() {} };
+  const window = {};
+  runInNewContext(script, {
+    window,
+    document: {
+      ...element, body: { dataset: { lang: 'bg' } },
+      querySelector: () => ({ ...element, querySelector: () => element }),
+      querySelectorAll: (selector) => selector === '[data-count]' ? [count] : [],
+    },
+    localStorage: { getItem: () => saved, setItem: (_, value) => { saved = value; } },
+  });
+  if (saved !== valid || count.textContent !== 1 || JSON.stringify(window.bilkiteList?.read()) !== valid) {
+    problems.push('saved cart did not discard removed products and update the header count');
   }
 }
 

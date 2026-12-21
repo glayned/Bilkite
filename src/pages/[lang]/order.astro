@@ -61,7 +61,7 @@ const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.
     if (qs.get('ask') && map[qs.get('ask')]) form.product.value = map[qs.get('ask')].t;
     const fmt = (n) => (Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')) + ' €';
     function paint() {
-      const list = L.read().filter((i) => map[i.slug]), focused = document.activeElement?.dataset?.cart;
+      const list = L.read(), focused = document.activeElement?.dataset?.cart;
       cart.innerHTML = ''; let sum = 0, priced = true;
       for (const it of list) {
         const m = map[it.slug], n = Math.min(99, Math.max(1, Math.round(+it.qty) || 1)), li = document.createElement('li');
@@ -82,7 +82,7 @@ const strings = { qty: o.qty, remove: o.remove, required: o.required, copied: o.
     }
     function text() {
       const f = form, lines = [];
-      if (mode === 'order') for (const it of L.read()) if (map[it.slug]) lines.push(`${map[it.slug].t} × ${Math.min(99, Math.max(1, Math.round(+it.qty) || 1))}`);
+      if (mode === 'order') for (const it of L.read()) lines.push(`${map[it.slug].t} × ${Math.min(99, Math.max(1, Math.round(+it.qty) || 1))}`);
       if (f.product.value.trim()) lines.push(`${strings.labels.product}: ${f.product.value.trim()}`);
       if (lines.length) lines.push('');
       for (const k of ['name', 'phone', 'email', 'address', 'message']) { if (k === 'address' && mode !== 'order') continue; const v = f[k].value.trim(); if (v) lines.push(`${strings.labels[k]}: ${v}`); }

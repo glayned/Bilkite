@@ -6,7 +6,8 @@ interface Props { lang: Lang; title: string; description?: string; path: string;
 const { lang, title, description, path, fallback = false, image, ask = true } = Astro.props;
 const u = t(lang);
 const p = (s: string) => `/${lang}${s}`;
-const { categories } = await catalog(lang);
+const { categories, products } = await catalog(lang);
+const productSlugs = products.map((p) => p.slug);
 const infoPages = (await load('pages', lang)).filter((x) => !['nachalo', 'porachka', 'za-nas'].includes(x.slug));
 const nav = [
   ['/catalog/', u.nav.catalog], ['/#needs', u.nav.needs], ['/articles/', u.nav.articles],
@@ -119,10 +120,19 @@ const site = Astro.site!.origin;
     <p class="empty" hidden>{u.searchEmpty}</p>
   </dialog>
 
-  <script is:inline>
+  <script is:inline define:vars={{ productSlugs }}>
   (() => {
     const lang = document.body.dataset.lang, KEY = 'bilkite-list';
-    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+    const current = new Set(productSlugs);
+    const read = () => {
+      let list = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY)) || [];
+        list = saved.filter((i) => current.has(i?.slug));
+        if (list.length !== saved.length) localStorage.setItem(KEY, JSON.stringify(list));
+      } catch {}
+      return list;
+    };
     const write = (l) => { localStorage.setItem(KEY, JSON.stringify(l)); paint(); document.dispatchEvent(new Event('list:change')); };
     window.bilkiteList = { read, write };
     function paint() {
